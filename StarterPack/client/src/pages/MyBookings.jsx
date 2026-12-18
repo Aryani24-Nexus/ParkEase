@@ -1,13 +1,15 @@
 
 import React, { useEffect, useState } from 'react';
 import DashboardLayout from '../layouts/DashboardLayout';
+import { QRCodeSVG } from 'qrcode.react';
 import {
   CalendarDays,
   Clock,
   MapPin,
   CarFront,
   CalendarCheck,
-  Trash2
+  Trash2,
+  QrCode
 } from 'lucide-react';
 
 const MyBookings = () => {
@@ -38,18 +40,15 @@ const MyBookings = () => {
     <DashboardLayout>
       <div className="min-h-screen -m-6 md:-m-8 p-5 md:p-8 bg-slate-100 text-slate-800">
 
-        {/* Page Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-slate-900">
             My Bookings
           </h1>
-
           <p className="text-slate-600 mt-2">
             View and manage your parking reservations.
           </p>
         </div>
 
-        {/* Booking Summary */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
 
           <div className="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
@@ -72,13 +71,12 @@ const MyBookings = () => {
             <MapPin className="text-amber-500 mb-3" size={28} />
             <p className="text-slate-500 text-sm">Parking Location</p>
             <h2 className="text-xl font-bold text-slate-900 mt-2">
-              Downtown Plaza
+              {bookings[0]?.location || 'No Location'}
             </h2>
           </div>
 
         </div>
 
-        {/* Booking Cards */}
         {bookings.length === 0 ? (
 
           <div className="bg-white rounded-2xl p-12 text-center shadow-sm border border-slate-200">
@@ -86,11 +84,9 @@ const MyBookings = () => {
               size={48}
               className="mx-auto text-slate-400 mb-4"
             />
-
             <h2 className="text-xl font-bold text-slate-800">
               No Bookings Yet
             </h2>
-
             <p className="text-slate-500 mt-2">
               Your confirmed parking reservations will appear here.
             </p>
@@ -103,7 +99,7 @@ const MyBookings = () => {
             {bookings.map((booking, index) => (
 
               <div
-                key={index}
+                key={booking.id || index}
                 className="bg-white rounded-2xl p-6 shadow-sm border border-slate-200"
               >
 
@@ -113,7 +109,7 @@ const MyBookings = () => {
                   </h2>
 
                   <span className="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-semibold">
-                    Confirmed
+                    {booking.status || 'Confirmed'}
                   </span>
                 </div>
 
@@ -142,7 +138,48 @@ const MyBookings = () => {
 
                 </div>
 
+                {/* QR Ticket */}
+                <div className="border border-dashed border-indigo-300 bg-indigo-50 rounded-xl mt-6 p-5 text-center">
+
+                  <div className="flex items-center justify-center gap-2 mb-3">
+                    <QrCode size={20} className="text-indigo-700" />
+                    <h3 className="font-bold text-indigo-800">
+                      Your Parking QR Ticket
+                    </h3>
+                  </div>
+
+                  {booking.id ? (
+                    <>
+                      <div className="bg-white inline-block p-3 rounded-lg">
+                        <QRCodeSVG
+                          value={booking.id}
+                          size={160}
+                          level="H"
+                        />
+                      </div>
+
+                      <p className="text-sm text-slate-600 mt-3">
+                        Booking ID
+                      </p>
+
+                      <p className="font-bold text-slate-900 break-all">
+                        {booking.id}
+                      </p>
+
+                      <p className="text-xs text-slate-500 mt-2">
+                        Keep this QR ticket for your parking reference.
+                      </p>
+                    </>
+                  ) : (
+                    <p className="text-sm text-rose-600">
+                      QR ticket unavailable for this booking.
+                    </p>
+                  )}
+
+                </div>
+
                 <div className="border-t border-slate-200 mt-6 pt-4 flex justify-between items-center">
+
                   <div>
                     <p className="text-sm text-slate-500">
                       Parking Slot
@@ -159,6 +196,7 @@ const MyBookings = () => {
                     <Trash2 size={16} />
                     Cancel
                   </button>
+
                 </div>
 
               </div>

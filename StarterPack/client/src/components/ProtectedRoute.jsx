@@ -1,8 +1,9 @@
+
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Loader from './Loader';
 
-const ProtectedRoute = ({ children }) => {
+const ProtectedRoute = ({ children, allowedRole }) => {
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -15,6 +16,15 @@ const ProtectedRoute = ({ children }) => {
 
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (allowedRole && user.role !== allowedRole) {
+    return (
+      <Navigate
+        to={user.role === 'admin' ? '/admin/dashboard' : '/dashboard'}
+        replace
+      />
+    );
   }
 
   return children;
