@@ -1,4 +1,4 @@
-
+import AdminBookings from './pages/AdminBookings';
 import React from 'react';
 import {
   BrowserRouter as Router,
@@ -7,7 +7,7 @@ import {
   Navigate
 } from 'react-router-dom';
 
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 
 import Login from './pages/Login';
@@ -16,10 +16,28 @@ import FindParking from './pages/FindParking';
 import Dashboard from './pages/Dashboard';
 import MyBookings from './pages/MyBookings';
 import Profile from './pages/Profile';
+import AdminDashboard from './pages/AdminDashboard';
 import NotFound from './pages/NotFound';
+
+const HomeRedirect = () => {
+  const { user, loading } = useAuth();
+
+  if (loading) return null;
+
+  if (!user) return <Navigate to="/login" replace />;
+
+  return (
+    <Navigate
+      to={user.role === 'admin' ? '/admin/dashboard' : '/find-parking'}
+      replace
+    />
+  );
+};
 
 function App() {
   return (
+    
+
     <Router>
       <AuthProvider>
         <Routes>
@@ -27,9 +45,26 @@ function App() {
           <Route path="/register" element={<Register />} />
 
           <Route
+            path="/admin/dashboard"
+            element={
+              <ProtectedRoute allowedRole="admin">
+                <AdminDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+  path="/admin/bookings"
+  element={
+    <ProtectedRoute allowedRole="admin">
+      <AdminBookings />
+    </ProtectedRoute>
+  }
+/>
+
+          <Route
             path="/find-parking"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRole="user">
                 <FindParking />
               </ProtectedRoute>
             }
@@ -38,7 +73,7 @@ function App() {
           <Route
             path="/dashboard"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRole="user">
                 <Dashboard />
               </ProtectedRoute>
             }
@@ -47,7 +82,7 @@ function App() {
           <Route
             path="/my-bookings"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRole="user">
                 <MyBookings />
               </ProtectedRoute>
             }
@@ -56,21 +91,18 @@ function App() {
           <Route
             path="/profile"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRole="user">
                 <Profile />
               </ProtectedRoute>
             }
           />
 
-          <Route
-            path="/"
-            element={<Navigate to="/find-parking" replace />}
-          />
-
+          <Route path="/" element={<HomeRedirect />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </AuthProvider>
     </Router>
+
   );
 }
 

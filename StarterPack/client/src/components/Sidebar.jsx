@@ -14,11 +14,21 @@ const Sidebar = ({ isOpen }) => {
   const { user } = useAuth();
 
   const links = [
-    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-    { name: 'Find Parking', path: '/find-parking', icon: MapPin },
-    { name: 'My Bookings', path: '/my-bookings', icon: CalendarCheck },
-    { name: 'Profile', path: '/profile', icon: User },
-  ];
+  { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+  { name: 'Find Parking', path: '/find-parking', icon: MapPin },
+  { name: 'My Bookings', path: '/my-bookings', icon: CalendarCheck },
+  { name: 'Profile', path: '/profile', icon: User },
+
+  ...(user?.role === 'admin'
+    ? [
+        {
+          name: 'Manage Bookings',
+          path: '/admin/bookings',
+          icon: CalendarCheck
+        }
+      ]
+    : [])
+];
 
   return (
     <aside

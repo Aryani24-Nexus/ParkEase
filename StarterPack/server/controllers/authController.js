@@ -1,7 +1,8 @@
+
 import User from '../models/User.js';
 import generateToken from '../utils/generateToken.js';
 
-
+// Register User
 export const registerUser = async (req, res, next) => {
   const { name, email, password } = req.body;
 
@@ -27,7 +28,8 @@ export const registerUser = async (req, res, next) => {
           _id: user._id,
           name: user.name,
           email: user.email,
-          token: generateToken(user._id)
+          role: user.role,
+          token: generateToken(user._id, user.role)
         }
       });
     } else {
@@ -39,7 +41,7 @@ export const registerUser = async (req, res, next) => {
   }
 };
 
-
+// Login User
 export const loginUser = async (req, res, next) => {
   const { email, password } = req.body;
 
@@ -59,7 +61,8 @@ export const loginUser = async (req, res, next) => {
           _id: user._id,
           name: user.name,
           email: user.email,
-          token: generateToken(user._id)
+          role: user.role,
+          token: generateToken(user._id, user.role)
         }
       });
     } else {
@@ -71,9 +74,7 @@ export const loginUser = async (req, res, next) => {
   }
 };
 
-// @desc    Get user profile
-// @route   GET /api/auth/me
-// @access  Private
+// Get User Profile
 export const getUserProfile = async (req, res, next) => {
   try {
     res.json({

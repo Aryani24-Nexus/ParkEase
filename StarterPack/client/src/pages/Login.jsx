@@ -49,7 +49,13 @@ const Login = () => {
       );
 
       if (result.success) {
-        navigate('/find-parking', { replace: true });
+        const loggedInUser = result.user;
+
+        if (loggedInUser?.role === 'admin') {
+          navigate('/admin/dashboard', { replace: true });
+        } else {
+          navigate('/find-parking', { replace: true });
+        }
       } else {
         setError(result.message || 'Invalid email or password.');
       }
@@ -64,7 +70,6 @@ const Login = () => {
     <div className="min-h-screen bg-slate-950 flex items-center justify-center p-4 md:p-8">
       <div className="w-full max-w-6xl min-h-[650px] grid grid-cols-1 lg:grid-cols-2 overflow-hidden rounded-3xl border border-slate-800 shadow-2xl">
 
-        {/* Left: Login Form */}
         <div className="bg-slate-900 p-7 sm:p-10 md:p-14 flex flex-col justify-center">
 
           <Link to="/login" className="flex items-center gap-3 mb-12">
@@ -154,7 +159,6 @@ const Login = () => {
           </p>
         </div>
 
-        {/* Right: Project Visual */}
         <div className="hidden lg:flex relative bg-gradient-to-br from-indigo-700 via-indigo-800 to-slate-950 p-12 flex-col justify-between overflow-hidden">
 
           <div className="absolute w-80 h-80 bg-indigo-400/20 rounded-full blur-3xl -top-20 -right-20" />
@@ -178,7 +182,6 @@ const Login = () => {
             </p>
           </div>
 
-          {/* Parking illustration */}
           <div className="relative z-10 my-10">
             <div className="bg-slate-950/40 backdrop-blur-md border border-white/15 rounded-3xl p-7 shadow-2xl">
 
@@ -204,7 +207,11 @@ const Login = () => {
                   >
                     <CarFront
                       size={27}
-                      className={slot === 2 || slot === 5 ? 'text-rose-300' : 'text-emerald-300'}
+                      className={
+                        slot === 2 || slot === 5
+                          ? 'text-rose-300'
+                          : 'text-emerald-300'
+                      }
                     />
                     <span className="text-xs text-white/80">
                       Slot {slot}
